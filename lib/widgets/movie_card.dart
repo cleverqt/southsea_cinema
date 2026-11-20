@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:southsea_cinema/models/movie.dart';
+import 'package:southsea_cinema/widgets/primary_button.dart';
 
 class MovieCard extends StatelessWidget {
   final Movie movie;
@@ -21,9 +22,9 @@ class MovieCard extends StatelessWidget {
           Text("${movie.title} (${movie.ageRating})"),
           Text(movie.synopsis),
           Text(movie.screeningTime),
-          ElevatedButton(
+          PrimaryButton(
+            label: "BOOK NOW",
             onPressed: onBookPressed,
-            child: const Text("BOOK NOW"),
           )
         ],
       ),

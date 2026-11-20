@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:southsea_cinema/models/movie.dart';
 import 'package:southsea_cinema/widgets/nav_drawer.dart';
+import 'package:southsea_cinema/widgets/primary_button.dart';
 
 class MovieListing extends StatefulWidget {
   const MovieListing({super.key});
@@ -47,12 +48,15 @@ class _MovieListingState extends State<MovieListing> {
                 });
               },
             ),
-            ElevatedButton(
+            PrimaryButton(
+              label: "Add to order",
               onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                    content: Text("$selectedTickets ticket(s) added")));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text("$selectedTickets ticket(s) added"),
+                  ),
+                );
               },
-              child: const Text("Add to order"),
             ),
           ],
         ),
