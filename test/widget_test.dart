@@ -6,7 +6,7 @@ void main() {
       (WidgetTester tester) async {
     await tester.pumpWidget(const SouthseaCinemaApp());
     expect(find.text('Southsea Cinema'), findsOneWidget);
-    expect(find.text('BOOK NOW'), findsNWidgets(2));
+    expect(find.text('BOOK NOW'), findsNWidgets(3));
   });
 
   testWidgets('Tap BOOK NOW and navigate to movie details',
