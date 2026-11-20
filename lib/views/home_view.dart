@@ -12,57 +12,79 @@ class HomeView extends StatefulWidget {
 }
 
 class _HomeViewState extends State<HomeView> {
-  late Future<List<Movie>> moviesFuture;
+  List<Movie> _movies = [];
+  bool _loading = true;
+  String _errorMessage = '';
 
   @override
   void initState() {
     super.initState();
-    moviesFuture = MovieRepository().loadMoviesFromAsset();
+    _loadMovies();
+  }
+
+  Future<void> _loadMovies() async {
+    try {
+      final MovieRepository repository = MovieRepository();
+      final List<Movie> movies = await repository.loadMoviesFromAsset();
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _movies = movies;
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _errorMessage = 'Could not load movies: $error';
+        _loading = false;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final Widget body;
+
+    if (_loading) {
+      body = const Center(
+        child: CircularProgressIndicator(),
+      );
+    } else if (_errorMessage.isNotEmpty) {
+      body = Center(
+        child: Text(_errorMessage),
+      );
+    } else {
+      body = ListView.builder(
+        itemCount: _movies.length,
+        itemBuilder: (context, index) {
+          final movie = _movies[index];
+
+          return MovieCard(
+            movie: movie,
+            onBookPressed: () {
+              Navigator.pushNamed(
+                context,
+                '/listing',
+                arguments: movie,
+              );
+            },
+          );
+        },
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Southsea Cinema'),
       ),
       drawer: const NavDrawer(),
-      body: FutureBuilder<List<Movie>>(
-        future: moviesFuture,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return const Center(
-              child: Text('Could not load movies'),
-            );
-          }
-
-          if (!snapshot.hasData) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
-          }
-
-          final movies = snapshot.data!;
-
-          return ListView.builder(
-            itemCount: movies.length,
-            itemBuilder: (context, index) {
-              final movie = movies[index];
-
-              return MovieCard(
-                movie: movie,
-                onBookPressed: () {
-                  Navigator.pushNamed(
-                    context,
-                    '/listing',
-                    arguments: movie,
-                  );
-                },
-              );
-            },
-          );
-        },
-      ),
+      body: body,
     );
   }
 }
