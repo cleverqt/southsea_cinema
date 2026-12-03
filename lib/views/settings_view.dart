@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:southsea_cinema/repositories/theme_preferences.dart';
 import 'package:southsea_cinema/widgets/nav_drawer.dart';
 import 'package:southsea_cinema/widgets/primary_button.dart';
 
 class SettingsView extends StatefulWidget {
-  const SettingsView({super.key});
+  final ValueChanged<ThemeMode>? onThemeChanged;
+
+  const SettingsView({
+    super.key,
+    this.onThemeChanged,
+  });
 
   @override
   State<SettingsView> createState() => _SettingsViewState();
@@ -11,11 +17,64 @@ class SettingsView extends StatefulWidget {
 
 class _SettingsViewState extends State<SettingsView> {
   final formKey = GlobalKey<FormState>();
+  final ThemePreferences themePreferences = ThemePreferences();
 
   String address = '';
   String email = '';
   String patronNumber = '';
   bool emailUpdates = false;
+
+  bool darkMode = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTheme();
+  }
+
+  Future<void> _loadTheme() async {
+    try {
+      final ThemeMode savedTheme = await themePreferences.loadTheme();
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        darkMode = savedTheme != ThemeMode.light;
+      });
+    } catch (error) {
+      debugPrint('Could not load theme: $error');
+    }
+  }
+
+  Future<void> _changeTheme(bool value) async {
+    final ThemeMode selectedTheme = value ? ThemeMode.dark : ThemeMode.light;
+
+    try {
+      await themePreferences.saveTheme(selectedTheme);
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        darkMode = value;
+      });
+
+      widget.onThemeChanged?.call(selectedTheme);
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not save theme: $error'),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +94,12 @@ class _SettingsViewState extends State<SettingsView> {
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                 ),
+              ),
+              const SizedBox(height: 20),
+              SwitchListTile(
+                title: const Text('Dark Mode'),
+                value: darkMode,
+                onChanged: _changeTheme,
               ),
               const SizedBox(height: 20),
               TextFormField(
